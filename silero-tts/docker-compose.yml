@@ -1,0 +1,21 @@
+services:
+  silero-tts:
+    image: silero-tts
+    build:
+      context: .
+    container_name: silero-tts
+    ports:
+      - "8766:8766"
+    environment:
+      TTS_HOST: 0.0.0.0
+      TTS_PORT: 8766
+      TTS_LANGUAGE: ru
+      TTS_MODEL_ID: v4_ru
+      TTS_SPEAKER: kseniya
+      TTS_SAMPLE_RATE: 48000
+      TTS_PUT_ACCENT: "true"
+      TTS_PUT_YO: "true"
+      TORCH_HOME: /root/.cache/torch
+    volumes:
+      - ${HOME}/.cache/torch:/root/.cache/torch
+    restart: unless-stopped

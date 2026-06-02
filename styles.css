@@ -1,0 +1,430 @@
+:root {
+  color-scheme: dark;
+  --bg-top: #111827;
+  --bg-bottom: #030712;
+  --panel: rgba(12, 18, 32, 0.76);
+  --panel-strong: rgba(17, 24, 39, 0.92);
+  --text: #eef2ff;
+  --muted: #9fb0d0;
+  --line: rgba(148, 163, 184, 0.18);
+  --accent: #5eead4;
+  --accent-strong: #14b8a6;
+  --warm: #f59e0b;
+  --danger: #fb7185;
+  --shadow: 0 24px 80px rgba(0, 0, 0, 0.38);
+  font-family: "SF Pro Display", "Segoe UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background:
+    radial-gradient(circle at top left, rgba(20, 184, 166, 0.18), transparent 30%),
+    radial-gradient(circle at top right, rgba(245, 158, 11, 0.18), transparent 24%),
+    linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+  color: var(--text);
+}
+
+body {
+  padding:
+    max(18px, env(safe-area-inset-top))
+    16px
+    max(20px, env(safe-area-inset-bottom))
+    16px;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+button {
+  border: 0;
+  cursor: pointer;
+}
+
+button,
+a,
+.mic-button,
+.mic-button * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+body.mic-pressing,
+body.mic-pressing * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.app-shell {
+  width: min(100%, 980px);
+  margin: 0 auto;
+  display: grid;
+  gap: 16px;
+}
+
+.glass-panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  backdrop-filter: blur(22px);
+  box-shadow: var(--shadow);
+}
+
+.section-head h2 {
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+.section-kicker,
+.label,
+.mic-hint,
+.empty-state,
+.device-meta {
+  color: var(--muted);
+}
+
+.section-kicker {
+  margin: 0 0 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 0.74rem;
+}
+
+.content-grid {
+  display: grid;
+  gap: 16px;
+}
+
+.single-column {
+  grid-template-columns: 1fr;
+}
+
+.footer-links {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.glass-panel {
+  padding: 20px;
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.status-stack {
+  display: grid;
+  gap: 14px;
+}
+
+.service-strip {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 4px;
+}
+
+.service-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.62);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.service-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(148, 163, 184, 0.5);
+  box-shadow: 0 0 0 4px rgba(148, 163, 184, 0.08);
+}
+
+.service-dot.service-on {
+  background: #34d399;
+  box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.14);
+}
+
+.service-dot.service-off {
+  background: #64748b;
+  box-shadow: 0 0 0 4px rgba(100, 116, 139, 0.14);
+}
+
+.status-block {
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 20px;
+  padding: 14px 16px;
+}
+
+.status-block p,
+.device-name,
+.device-state {
+  margin: 6px 0 0;
+}
+
+.label {
+  display: inline-block;
+  font-size: 0.82rem;
+}
+
+.badge {
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.badge-muted {
+  background: rgba(148, 163, 184, 0.16);
+  color: #dbeafe;
+}
+
+.badge-live {
+  background: rgba(20, 184, 166, 0.16);
+  color: #a7f3d0;
+}
+
+.badge-busy {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fde68a;
+}
+
+.badge-error {
+  background: rgba(244, 63, 94, 0.16);
+  color: #fecdd3;
+}
+
+.mic-zone {
+  margin-top: 18px;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
+.mic-button,
+.primary-button,
+.ghost-button {
+  transition:
+    transform 180ms ease,
+    opacity 180ms ease,
+    background 180ms ease;
+}
+
+.mic-button {
+  width: min(100%, 320px);
+  min-height: 160px;
+  padding: 22px;
+  border-radius: 30px;
+  background:
+    radial-gradient(circle at top, rgba(94, 234, 212, 0.18), transparent 45%),
+    linear-gradient(180deg, rgba(15, 23, 42, 0.95), rgba(10, 15, 27, 0.95));
+  border: 1px solid rgba(94, 234, 212, 0.22);
+  color: var(--text);
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 12px;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mic-button:active,
+.primary-button:active,
+.ghost-button:active {
+  transform: scale(0.98);
+}
+
+.mic-button.is-recording {
+  border-color: rgba(251, 113, 133, 0.42);
+  box-shadow: 0 0 0 12px rgba(251, 113, 133, 0.08);
+}
+
+.mic-core {
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 30%, #a7f3d0, #14b8a6 55%, #0f766e);
+  box-shadow: 0 14px 38px rgba(20, 184, 166, 0.35);
+}
+
+.ghost-button,
+.primary-button {
+  border-radius: 16px;
+  padding: 12px 14px;
+}
+
+.ghost-button {
+  background: rgba(30, 41, 59, 0.78);
+  color: var(--text);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.primary-button {
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+  color: #042f2e;
+  font-weight: 700;
+}
+
+.compact {
+  padding: 10px 12px;
+  border-radius: 14px;
+}
+
+.device-list {
+  display: grid;
+  gap: 10px;
+}
+
+.device-card {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: rgba(15, 23, 42, 0.62);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.device-name,
+.device-state {
+  font-weight: 600;
+}
+
+.device-meta {
+  font-size: 0.88rem;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.settings-page-form {
+  display: grid;
+  gap: 14px;
+}
+
+.settings-field {
+  display: grid;
+  gap: 10px;
+}
+
+.settings-label {
+  color: var(--text);
+  font-size: 0.96rem;
+  font-weight: 600;
+}
+
+.toggle-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 8px;
+  border-radius: 22px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.toggle-input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.toggle-option {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 14px;
+  border-radius: 16px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+  transition:
+    background 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease,
+    transform 180ms ease,
+    box-shadow 180ms ease;
+  cursor: pointer;
+  text-align: center;
+}
+
+.toggle-option:active {
+  transform: scale(0.98);
+}
+
+.toggle-input:checked + .toggle-option {
+  background: linear-gradient(135deg, rgba(94, 234, 212, 0.22), rgba(20, 184, 166, 0.22));
+  color: var(--text);
+  border-color: rgba(94, 234, 212, 0.35);
+  box-shadow: 0 8px 20px rgba(20, 184, 166, 0.14);
+}
+
+.inline-status {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+
+.reply-audio {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.is-hidden-audio {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  .footer-links > * {
+    flex: 1 1 auto;
+  }
+}
+
+@media (min-width: 860px) {
+  .content-grid {
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: start;
+  }
+
+  .status-panel {
+    grid-row: span 2;
+  }
+}

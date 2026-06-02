@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Local STT Test</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      body {
+        margin: 0;
+        background: #0f172a;
+        color: #e2e8f0;
+      }
+
+      .page {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 32px 20px 48px;
+      }
+
+      .card {
+        background: rgba(15, 23, 42, 0.82);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        border-radius: 20px;
+        padding: 24px;
+        box-shadow: 0 20px 60px rgba(15, 23, 42, 0.35);
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: 32px;
+      }
+
+      p {
+        color: #cbd5e1;
+        line-height: 1.5;
+      }
+
+      .row {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin: 20px 0;
+      }
+
+      button,
+      label.file-button {
+        border: 0;
+        border-radius: 999px;
+        padding: 14px 18px;
+        font: inherit;
+        cursor: pointer;
+      }
+
+      button.primary {
+        background: #22c55e;
+        color: #052e16;
+        font-weight: 700;
+      }
+
+      button.secondary,
+      label.file-button {
+        background: #1e293b;
+        color: #e2e8f0;
+        border: 1px solid rgba(148, 163, 184, 0.25);
+      }
+
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      input[type="file"] {
+        display: none;
+      }
+
+      .panel {
+        margin-top: 18px;
+        padding: 16px;
+        border-radius: 16px;
+        background: rgba(30, 41, 59, 0.8);
+      }
+
+      .label {
+        display: block;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #94a3b8;
+        margin-bottom: 8px;
+      }
+
+      .value {
+        font-size: 18px;
+        white-space: pre-wrap;
+      }
+
+      .muted {
+        color: #94a3b8;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <section class="card">
+        <h1>Local STT Test</h1>
+        <p>
+          Простая проверка локального сервиса на <code>faster-whisper</code>.
+          Нажмите запись, скажите фразу на MacBook и отпустите кнопку.
+        </p>
+
+        <div class="row">
+          <button id="recordButton" class="primary" type="button">Нажмите и удерживайте для записи</button>
+          <label class="file-button" for="fileInput">Выбрать аудиофайл</label>
+          <input id="fileInput" type="file" accept="audio/*" />
+        </div>
+
+        <div class="panel">
+          <span class="label">Статус</span>
+          <div id="statusText" class="value">Готов к проверке.</div>
+        </div>
+
+        <div class="panel">
+          <span class="label">Распознанный текст</span>
+          <div id="transcriptText" class="value muted">Пока пусто.</div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const recordButton = document.querySelector("#recordButton");
+      const fileInput = document.querySelector("#fileInput");
+      const statusText = document.querySelector("#statusText");
+      const transcriptText = document.querySelector("#transcriptText");
+
+      let mediaRecorder = null;
+      let audioChunks = [];
+      let currentStream = null;
+
+      function setStatus(text) {
+        statusText.textContent = text;
+      }
+
+      function setTranscript(text, muted = false) {
+        transcriptText.textContent = text;
+        transcriptText.className = `value${muted ? " muted" : ""}`;
+      }
+
+      async function sendAudio(blob, filename = "recording.webm") {
+        const formData = new FormData();
+        formData.append("file", blob, filename);
+
+        setStatus("Отправляю аудио на распознавание...");
+        const response = await fetch("/transcribe", {
+          method: "POST",
+          body: formData,
+        });
+
+        if (!response.ok) {
+          throw new Error(await response.text() || "Сервис не смог распознать аудио.");
+        }
+
+        const data = await response.json();
+        setTranscript(data.text || "Пустой ответ.", !(data.text || "").trim());
+        setStatus(`Готово. Язык: ${data.language || "unknown"}, длительность: ${data.duration || 0}s`);
+      }
+
+      async function startRecording() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error("В этом браузере недоступна запись аудио.");
+        }
+
+        currentStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(currentStream);
+        mediaRecorder.ondataavailable = (event) => {
+          if (event.data.size > 0) {
+            audioChunks.push(event.data);
+          }
+        };
+
+        mediaRecorder.onstop = async () => {
+          const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+          currentStream.getTracks().forEach((track) => track.stop());
+          mediaRecorder = null;
+          currentStream = null;
+
+          try {
+            await sendAudio(blob);
+          } catch (error) {
+            setStatus(error.message);
+          }
+        };
+
+        mediaRecorder.start();
+        setStatus("Записываю... Отпустите кнопку, когда закончите.");
+      }
+
+      function stopRecording() {
+        if (mediaRecorder && mediaRecorder.state === "recording") {
+          mediaRecorder.stop();
+        }
+      }
+
+      recordButton.addEventListener("pointerdown", async (event) => {
+        event.preventDefault();
+        if (mediaRecorder) {
+          return;
+        }
+        try {
+          await startRecording();
+        } catch (error) {
+          setStatus(error.message);
+        }
+      });
+
+      ["pointerup", "pointercancel", "mouseleave"].forEach((eventName) => {
+        recordButton.addEventListener(eventName, (event) => {
+          event.preventDefault();
+          stopRecording();
+        });
+      });
+
+      fileInput.addEventListener("change", async () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) {
+          return;
+        }
+
+        try {
+          setStatus(`Загружаю файл: ${file.name}`);
+          await sendAudio(file, file.name);
+        } catch (error) {
+          setStatus(error.message);
+        } finally {
+          fileInput.value = "";
+        }
+      });
+    </script>
+  </body>
+</html>

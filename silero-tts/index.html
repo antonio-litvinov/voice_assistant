@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>silero-tts</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      body {
+        margin: 0;
+        background: #f4f6fb;
+        color: #142033;
+      }
+
+      main {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 40px 20px 72px;
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: 32px;
+      }
+
+      p {
+        line-height: 1.5;
+      }
+
+      .card {
+        background: #fff;
+        border-radius: 20px;
+        padding: 20px;
+        box-shadow: 0 20px 60px rgba(20, 32, 51, 0.08);
+        margin-top: 20px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+      }
+
+      textarea,
+      select,
+      button {
+        width: 100%;
+        border-radius: 14px;
+        border: 1px solid #d7dfec;
+        font: inherit;
+      }
+
+      textarea,
+      select {
+        padding: 14px 16px;
+        background: #fbfcff;
+      }
+
+      textarea {
+        min-height: 160px;
+        resize: vertical;
+      }
+
+      button {
+        margin-top: 16px;
+        padding: 14px 18px;
+        background: #1f6feb;
+        color: #fff;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      button:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+
+      audio {
+        width: 100%;
+        margin-top: 16px;
+      }
+
+      pre {
+        margin: 0;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>silero-tts</h1>
+      <p>Простая локальная проверка синтеза речи через Silero.</p>
+
+      <section class="card">
+        <label for="text">Текст</label>
+        <textarea id="text">Привет. Это локальная проверка синтеза речи на Silero.</textarea>
+
+        <label for="speaker" style="margin-top: 16px;">Голос</label>
+        <select id="speaker"></select>
+
+        <button id="synthesize">Озвучить</button>
+        <audio id="audio" controls></audio>
+      </section>
+
+      <section class="card">
+        <label>Статус</label>
+        <pre id="status">Загрузка...</pre>
+      </section>
+    </main>
+
+    <script>
+      const statusNode = document.getElementById("status");
+      const textNode = document.getElementById("text");
+      const speakerNode = document.getElementById("speaker");
+      const audioNode = document.getElementById("audio");
+      const buttonNode = document.getElementById("synthesize");
+
+      async function loadSpeakers() {
+        const response = await fetch("/speakers");
+        const data = await response.json();
+        speakerNode.innerHTML = "";
+
+        for (const speaker of data.speakers) {
+          const option = document.createElement("option");
+          option.value = speaker;
+          option.textContent = speaker;
+          if (speaker === data.default) {
+            option.selected = true;
+          }
+          speakerNode.appendChild(option);
+        }
+      }
+
+      async function loadHealth() {
+        const response = await fetch("/health");
+        const data = await response.json();
+        statusNode.textContent = JSON.stringify(data, null, 2);
+      }
+
+      async function synthesize() {
+        const text = textNode.value.trim();
+        const speaker = speakerNode.value;
+
+        if (!text) {
+          statusNode.textContent = "Введите текст.";
+          return;
+        }
+
+        buttonNode.disabled = true;
+        statusNode.textContent = "Синтез...";
+
+        try {
+          const response = await fetch("/synthesize", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ text, speaker }),
+          });
+
+          if (!response.ok) {
+            throw new Error(await response.text());
+          }
+
+          const blob = await response.blob();
+          const url = URL.createObjectURL(blob);
+          audioNode.src = url;
+          await loadHealth();
+          await audioNode.play();
+        } catch (error) {
+          statusNode.textContent = String(error);
+        } finally {
+          buttonNode.disabled = false;
+        }
+      }
+
+      buttonNode.addEventListener("click", synthesize);
+
+      Promise.all([loadSpeakers(), loadHealth()]).catch((error) => {
+        statusNode.textContent = String(error);
+      });
+    </script>
+  </body>
+</html>
